@@ -46,7 +46,7 @@ flowchart LR
     C[Claude Code] -->|stdio| S
     G[Gemini CLI] -->|stdio| S
     X[Codex CLI] -->|stdio| S
-    S["project-context-mcp<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md / AGENTS.md · DECISIONS.md)]
+    S["crossLLM-memory<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md / AGENTS.md · DECISIONS.md)]
     S -->|append only| N[(DECISIONS.md<br/>.context/sessions.md)]
 ```
 
@@ -96,30 +96,46 @@ The screenshots below come from a real project called `stonks`:
 - **It never runs project code.** The only subprocess is read-only `git log` / `status` / `diff`.
 - Whatever an LLM reads is sent to that LLM's provider, the same as pasting it.
 
-## Setup
+## Install (one line)
 
-Needs Python 3.10+, git, and whichever CLIs you use
-([Claude Code](https://docs.claude.com/en/docs/claude-code), [Gemini CLI](https://github.com/google-gemini/gemini-cli),
-[Codex CLI](https://github.com/openai/codex)).
+Needs Python 3.10+, git, and at least one of
+[Claude Code](https://docs.claude.com/en/docs/claude-code), [Gemini CLI](https://github.com/google-gemini/gemini-cli),
+[Codex CLI](https://github.com/openai/codex).
 
 ```bash
-git clone https://github.com/Ani-ii/crossLLM-memory.git ~/project-context-mcp
-cd ~/project-context-mcp
+curl -fsSL https://raw.githubusercontent.com/Ani-ii/crossLLM-memory/main/install.sh | bash
+```
+
+Install and register a project in one go:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ani-ii/crossLLM-memory/main/install.sh | bash -s -- myapp ~/code/myapp
+```
+
+It clones to `~/crossLLM-memory` (override with `CROSSLLM_DIR=...`), creates its own Python
+venv, and registers the project in every supported CLI it finds. Run it again to update.
+
+<details><summary>Manual install</summary>
+
+```bash
+git clone https://github.com/Ani-ii/crossLLM-memory.git ~/crossLLM-memory
+cd ~/crossLLM-memory
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
+</details>
 
 ## Add a project (one command)
 
 ```bash
-~/project-context-mcp/add-project.sh <name> <folder-or-git-url>
+~/crossLLM-memory/add-project.sh <name> <folder-or-git-url>
 ```
 
 ```bash
-~/project-context-mcp/add-project.sh myapp ~/code/myapp
-~/project-context-mcp/add-project.sh blog https://github.com/you/blog.git     # clones to ~/blog
+~/crossLLM-memory/add-project.sh myapp ~/code/myapp
+~/crossLLM-memory/add-project.sh blog https://github.com/you/blog.git     # clones to ~/blog
 ```
 
-This registers `<name>-context` in **Claude Code, Gemini CLI and Codex CLI**. Start a new
+This registers `<name>-context` in whichever of **Claude Code, Gemini CLI and Codex CLI** are installed. Start a new
 chat in any of them and ask *"how is myapp doing?"*. Add as many projects as you like; each
 keeps its own decisions and sessions inside its own repo.
 
@@ -191,6 +207,7 @@ headers. Keep it private. Custom-connector support depends on each app and plan.
 | File | Purpose |
 |---|---|
 | `server.py` | The MCP server (stdio for CLIs, HTTP for browser apps) |
-| `add-project.sh` | Register a project in all three CLIs |
+| `install.sh` | One-line installer / updater |
+| `add-project.sh` | Register a project in every installed CLI |
 | `selftest.py` | Local check: tools + safety refusals |
 | `test_client.py` | HTTP-mode smoke test (writes a test decision and session: run it against a scratch project) |
