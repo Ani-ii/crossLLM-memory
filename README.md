@@ -1,0 +1,169 @@
+# project-context-mcp
+
+**One shared project memory for every AI coding CLI.**
+Claude Code, Gemini CLI and Codex CLI all read the same project brief, decisions and
+session notes through one small [MCP](https://modelcontextprotocol.io) server. When one
+LLM stops, the next one picks up where it left off, and you never paste files into a chat.
+
+![Three CLIs connected to the same project context](docs/img/connected.svg)
+
+## Why
+
+Switching between LLMs usually means re-explaining the project every time: pasting
+`CLAUDE.md`, the decision log and "what we did yesterday". Each tool also wants its own
+instruction file (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`...), which drift apart.
+
+This server makes the **project repo itself** the single source of truth:
+
+| What | Where it lives (in your project repo) | Written by |
+|---|---|---|
+| Project rules | `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `README.md` (first one found) | you |
+| Decisions | `DECISIONS.md` (or `decision.md`, `docs/decisions.md`) | you, or any LLM via `add_decision` |
+| Where the last LLM stopped | `.context/sessions.md` | any LLM via `log_session` |
+
+Every LLM sees the same files, so there is nothing per LLM to keep in sync.
+
+## How it works
+
+```mermaid
+flowchart LR
+    C[Claude Code] -->|stdio| S
+    G[Gemini CLI] -->|stdio| S
+    X[Codex CLI] -->|stdio| S
+    S["project-context-mcp<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md · DECISIONS.md)]
+    S -->|append only| N[(DECISIONS.md<br/>.context/sessions.md)]
+```
+
+1. Each CLI starts its own copy of `server.py` over **stdio**. It runs locally, opens no
+   network port and needs no tunnel.
+2. On connect, the server tells the LLM: *"ALWAYS call `get_project_brief` first."*
+3. `get_project_brief` returns one compact bundle: the instruction file, the latest
+   decisions, the last session summaries, a file tree and recent commits (a few KB instead
+   of pasting everything).
+4. The LLM then pulls only what it needs (`search` → `read_file` with line ranges, `git_diff` ...).
+5. At the end you say **"save"**, and the LLM calls `log_session`. The next LLM, any brand,
+   reads that summary in its brief.
+
+You just ask naturally. A plain *"how is stonks doing?"* is enough. The server name
+(`stonks-context`) tells the LLM which tools belong to that project:
+
+![Gemini answering from the project brief](docs/img/gemini-ask.svg)
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `get_project_brief` | Instruction file + latest decisions + recent sessions + file tree + recent commits |
+| `search` | Case-insensitive text search, optional file glob |
+| `read_file` / `fetch` | Read a file, with line ranges (max 400 lines per call) |
+| `list_files` | File tree up to a depth |
+| `get_decisions` | Decisions file, optionally filtered by topic |
+| `add_decision` | Append a dated decision (title, decision, reason, who made it) |
+| `log_session` / `get_sessions` | Save / read session summaries for hand-off between LLMs |
+| `git_log` / `git_diff` | Recent commits, uncommitted changes |
+
+## Safety
+
+![Self-test: secrets and path escapes refused](docs/img/tools.svg)
+
+- **Read-only inside the project folder.** `..` and symlink escapes are refused.
+- **Secrets are invisible.** `.env*`, keys (`*.pem`, `*.key`, `id_rsa*` ...), `*secret*`, `*token*`,
+  `*credential*`, `*password*`, `*.db` and similar files are never listed, read or searched.
+- **Only two writes**, both append-only: the decisions file and `.context/sessions.md`.
+- **It never runs project code.** The only subprocess is read-only `git log` / `status` / `diff`.
+- Whatever an LLM reads is sent to that LLM's provider, the same as pasting it.
+
+## Setup
+
+Needs Python 3.10+, git, and whichever CLIs you use
+([Claude Code](https://docs.claude.com/en/docs/claude-code), [Gemini CLI](https://github.com/google-gemini/gemini-cli),
+[Codex CLI](https://github.com/openai/codex)).
+
+```bash
+git clone https://github.com/Ani-ii/project-context-mcp.git ~/project-context-mcp
+cd ~/project-context-mcp
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+## Add a project (one command)
+
+```bash
+~/project-context-mcp/add-project.sh <name> <folder-or-git-url>
+```
+
+```bash
+~/project-context-mcp/add-project.sh stonks ~/stonks
+~/project-context-mcp/add-project.sh myapp https://github.com/you/myapp.git   # clones to ~/myapp
+```
+
+This registers `<name>-context` in **Claude Code, Gemini CLI and Codex CLI**. Start a new
+chat in any of them and ask *"how is myapp doing?"*. Add as many projects as you like; each
+keeps its own decisions and sessions inside its own repo.
+
+Check it:
+```bash
+.venv/bin/python selftest.py ~/myapp     # lists tools, checks secrets/escapes are refused
+claude mcp list; gemini mcp list; codex mcp list
+```
+
+Remove a project:
+```bash
+claude mcp remove myapp-context -s user; gemini mcp remove -s user myapp-context; codex mcp remove myapp-context
+```
+
+## Daily use
+
+| You say | The LLM uses |
+|---|---|
+| "How is myapp doing?" | `get_project_brief` |
+| "Where is the alert code?" | `search` → `read_file` |
+| "What did we decide about deployment?" | `get_decisions` |
+| "What changed recently?" | `git_log` / `git_diff` |
+| "Save: we decided to use X because Y" | `add_decision` |
+| **"save"** (end of a chat) | `log_session` |
+| "Continue from the last session" | `get_sessions` |
+
+**Hand-off example:** finish a Gemini chat with *"save"*, open Codex tomorrow and ask *"continue
+myapp from the last session"*. Codex reads the same `.context/sessions.md`. Commit
+`DECISIONS.md` and `.context/sessions.md` with your code so the history travels with the repo.
+
+### Per-CLI notes
+
+- **Claude Code:** works from any folder. The CLIs ask permission before each tool call;
+  choose "always allow" for the read-only tools.
+- **Gemini CLI:** MCP servers only load in **trusted folders**. Run it from a dedicated folder
+  (e.g. `~/llm-work`), not from inside the project, so its own shell tool stays away from your
+  code. For one-shot `gemini -p` runs, pre-approve the read tools, e.g.
+  `--allowed-mcp-server-names myapp-context --allowed-tools mcp_myapp-context_get_project_brief,...`;
+  otherwise they are hidden in headless mode.
+- **Codex CLI:** `codex mcp list` shows it; ask in a `codex` session as usual.
+
+## Free-tier options (as of late 2026, check current terms)
+
+| CLI | Free route |
+|---|---|
+| Gemini CLI | Free Gemini API key from AI Studio (daily request cap, Flash models). Put it in `~/.gemini/.env` as `GEMINI_API_KEY=...`. |
+| Codex CLI | Sign in with a free ChatGPT account (limited usage). |
+| Claude Code | Needs a paid Claude plan or API credits. |
+
+## Optional: browser LLMs (HTTP mode)
+
+Browser apps (ChatGPT, Claude.ai) can't start local processes, so they need an HTTPS URL:
+
+```bash
+.venv/bin/python server.py ~/myapp            # HTTP on 127.0.0.1:8765
+cloudflared tunnel --url http://127.0.0.1:8765 # or run on a server with a public IP + HTTPS
+```
+
+The endpoint is `https://<host>/<SECRET>/mcp`. The random secret (stored in `.mcp-secret`,
+delete it to rotate) **is the password**, because browser connectors can't send custom auth
+headers. Keep it private. Custom-connector support depends on each app and plan.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `server.py` | The MCP server (stdio for CLIs, HTTP for browser apps) |
+| `add-project.sh` | Register a project in all three CLIs |
+| `selftest.py` | Local check: tools + safety refusals |
+| `test_client.py` | HTTP-mode smoke test (writes a test decision and session: run it against a scratch project) |
