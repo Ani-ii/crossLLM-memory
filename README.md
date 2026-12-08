@@ -7,6 +7,22 @@ LLM stops, the next one picks up where it left off, and you never paste files in
 
 ![Three CLIs connected to the same project context](docs/img/connected.svg)
 
+## Best use case: keep working when you hit a usage limit
+
+Free and paid plans cap how much you can use each LLM. When you hit a session or usage limit
+in the middle of a task:
+
+1. Say **"save"**. The current LLM writes where it stopped to `.context/sessions.md`.
+   Do this when the CLI warns you are close to the limit (or at natural break points): once the
+   limit is reached, that LLM can no longer answer. If you missed it, the next LLM can still use
+   `git_diff` and `git_log` to see the uncommitted work.
+2. Switch to another LLM (Gemini CLI, Codex CLI, Claude Code) or another account of the same one.
+3. Ask *"continue myapp from the last session"*. It reads the same brief and session diary and
+   carries on, with no re-explaining and no pasting.
+
+Spreading one project across multiple LLMs and multiple accounts this way turns several small
+free-tier allowances into one continuous working day.
+
 ## Why
 
 Switching between LLMs usually means re-explaining the project every time: pasting
