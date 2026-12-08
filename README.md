@@ -1,4 +1,4 @@
-# project-context-mcp
+# crossLLM-memory
 
 **One shared project memory for every AI coding CLI.**
 Claude Code, Gemini CLI and Codex CLI all read the same project brief, decisions and
@@ -80,7 +80,7 @@ Needs Python 3.10+, git, and whichever CLIs you use
 [Codex CLI](https://github.com/openai/codex)).
 
 ```bash
-git clone https://github.com/Ani-ii/project-context-mcp.git ~/project-context-mcp
+git clone https://github.com/Ani-ii/crossLLM-memory.git ~/project-context-mcp
 cd ~/project-context-mcp
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
