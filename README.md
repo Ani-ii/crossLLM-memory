@@ -211,3 +211,7 @@ headers. Keep it private. Custom-connector support depends on each app and plan.
 | `add-project.sh` | Register a project in every installed CLI |
 | `selftest.py` | Local check: tools + safety refusals |
 | `test_client.py` | HTTP-mode smoke test (writes a test decision and session: run it against a scratch project) |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
