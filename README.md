@@ -30,9 +30,15 @@ flowchart LR
     C[Claude Code] -->|stdio| S
     G[Gemini CLI] -->|stdio| S
     X[Codex CLI] -->|stdio| S
-    S["project-context-mcp<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md · DECISIONS.md)]
+    S["project-context-mcp<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md / AGENTS.md · DECISIONS.md)]
     S -->|append only| N[(DECISIONS.md<br/>.context/sessions.md)]
 ```
+
+> **`CLAUDE.md` / `AGENTS.md` vs `.context/sessions.md`:** the rules file (`CLAUDE.md` or
+> `AGENTS.md`) is written once when the project is set up. It holds what every LLM needs to know
+> in general: layout, commands, safety rules. After that it rarely changes.
+> `.context/sessions.md` is the file that is updated regularly: at the end of each session every
+> LLM, Claude included, appends to it, so there is no need to keep rewriting `CLAUDE.md`.
 
 1. Each CLI starts its own copy of `server.py` over **stdio**. It runs locally, opens no
    network port and needs no tunnel.
@@ -127,10 +133,6 @@ claude mcp remove myapp-context -s user; gemini mcp remove -s user myapp-context
 **Hand-off example:** finish a Gemini chat with *"save"*, open Codex tomorrow and ask *"continue
 myapp from the last session"*. Codex reads the same `.context/sessions.md`. Commit
 `DECISIONS.md` and `.context/sessions.md` with your code so the history travels with the repo.
-
-**Tip: one rules file for every LLM.** Name it `AGENTS.md` (Codex reads it natively, and the
-server serves it to every CLI). For Claude Code, add a one-line `CLAUDE.md` containing `@AGENTS.md`
-so it loads the same rules on its own.
 
 ### Per-CLI notes
 
