@@ -49,8 +49,9 @@ flowchart LR
 6. At the end you say **"save"**, and the LLM calls `log_session`. The next LLM, any brand,
    reads that summary in its brief.
 
-You just ask naturally. A plain *"how is stonks doing?"* is enough. The server name
-(`stonks-context`) tells the LLM which tools belong to that project:
+You just ask naturally. A plain *"how is myapp doing?"* is enough. The server name
+(`myapp-context`) tells the LLM which tools belong to that project.
+The screenshots below come from a real project called `stonks`:
 
 ![Gemini answering from the project brief](docs/img/gemini-ask.svg)
 
@@ -97,8 +98,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ```bash
-~/project-context-mcp/add-project.sh stonks ~/stonks
-~/project-context-mcp/add-project.sh myapp https://github.com/you/myapp.git   # clones to ~/myapp
+~/project-context-mcp/add-project.sh myapp ~/code/myapp
+~/project-context-mcp/add-project.sh blog https://github.com/you/blog.git     # clones to ~/blog
 ```
 
 This registers `<name>-context` in **Claude Code, Gemini CLI and Codex CLI**. Start a new
@@ -131,6 +132,10 @@ claude mcp remove myapp-context -s user; gemini mcp remove -s user myapp-context
 **Hand-off example:** finish a Gemini chat with *"save"*, open Codex tomorrow and ask *"continue
 myapp from the last session"*. Codex reads the same `.context/sessions.md`. Commit
 `DECISIONS.md` and `.context/sessions.md` with your code so the history travels with the repo.
+
+**Tip: one rules file for every LLM.** Name it `AGENTS.md` (Codex reads it natively, and the
+server serves it to every CLI). For Claude Code, add a one-line `CLAUDE.md` containing `@AGENTS.md`
+so it loads the same rules on its own.
 
 ### Per-CLI notes
 

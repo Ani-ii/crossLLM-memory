@@ -18,7 +18,7 @@ async def main(project: str) -> None:
         for t in (await c.list_tools()).tools:
             print(f"{t.name:<18} {t.description.splitlines()[0][:62]}")
         print()
-        normal = next((n for n in ["README.md", "CLAUDE.md", "AGENTS.md"] if (Path(project) / n).is_file()), "README.md")
+        normal = next((n for n in ["AGENTS.md", "CLAUDE.md", "README.md"] if (Path(project) / n).is_file()), "README.md")
         for path in [".env", "../../etc/passwd", normal]:
             r = await c.call_tool("read_file", {"path": path, "end_line": 2})
             first = r.content[0].text.splitlines()[0][:70]
