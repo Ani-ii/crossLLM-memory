@@ -49,7 +49,7 @@ DENY_PATTERNS = [
 MAX_FILE_BYTES = 1_000_000      # don't touch files bigger than 1 MB
 MAX_READ_LINES = 400            # max lines returned by one read_file call
 DECISION_FILE_NAMES = ["decision.md", "decisions.md", "DECISION.md", "DECISIONS.md", "docs/decisions.md"]
-INSTRUCTION_FILE_NAMES = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursorrules", "README.md"]
+INSTRUCTION_FILE_NAMES = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursorrules", "README.md"]
 SESSIONS_FILE = ".context/sessions.md"
 
 ROOT: Path = Path(".").resolve()   # set in main()
