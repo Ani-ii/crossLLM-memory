@@ -39,6 +39,31 @@ This server makes the **project repo itself** the single source of truth:
 
 Every LLM sees the same files, so there is nothing per LLM to keep in sync.
 
+## Benefits (beyond "just tell the LLM to read the files")
+
+If you use one CLI inside one repo, a line in `CLAUDE.md` like "read and update the session file"
+gets you most of the way. crossLLM-memory adds:
+
+1. **Fewer tokens per new session.** A long-running decision log grows large (one real project's
+   `DECISIONS.md` is ~160k characters). "Read DECISIONS.md" loads all of it every session;
+   `get_project_brief` sends ~8k: the latest decisions, recent sessions, file tree and commits in one call.
+2. **Consistent memory from every LLM.** Decisions and session notes are written through
+   `add_decision` / `log_session` in the same dated format. Told to "update the file", each LLM
+   forgets or writes it differently.
+3. **Zero per-tool setup.** No `CLAUDE.md` / `GEMINI.md` / `AGENTS.md` to keep in sync and no
+   reminding each tool. Any new CLI or account gets the same rules automatically.
+4. **Any project from anywhere.** Ask about `myapp` or `blog` from any folder by name, without opening it first.
+5. **Seamless hand-off between LLMs and accounts.** "Continue from the last session" works the same
+   everywhere (see the best use case above).
+6. **Secrets stay out (partly).** The server's tools refuse `.env`, keys and similar files. A CLI
+   started *inside* the project can still read them with its own built-in tools, so for full
+   effect run the CLI from outside the project folder.
+7. **Optional: browser LLMs.** The same server can run in HTTP mode, so ChatGPT or Claude.ai in the
+   browser can read the brief, search and read code, and append decisions and session notes.
+   Browser LLMs **cannot edit code** through it: the server has no edit tools, on purpose, and browser apps
+   have no file access of their own. Use them for planning, review and discussion; code changes
+   still happen in a CLI. See [browser LLMs](#optional-browser-llms-http-mode).
+
 ## How it works
 
 ```mermaid
@@ -191,7 +216,11 @@ myapp from the last session"*. Codex reads the same `.context/sessions.md`. Comm
 
 ## Optional: browser LLMs (HTTP mode)
 
-Browser apps (ChatGPT, Claude.ai) can't start local processes, so they need an HTTPS URL:
+Browser apps (ChatGPT, Claude.ai) can't start local processes, so they need an HTTPS URL.
+What they can do through it: read the brief, search and read code, read and append decisions and
+session notes. What they can't do: edit code or run anything. This is good for planning or reviewing in
+a browser chat and then continuing the actual coding in a CLI from the same session notes.
+Custom connectors may need a paid plan, depending on the app.
 
 ```bash
 .venv/bin/python server.py ~/myapp            # HTTP on 127.0.0.1:8765
