@@ -29,6 +29,12 @@ echo "Project: $NAME -> $DIR"
 claude mcp add --scope user "$NAME-context" -- "$PY" "$SERVER" "$DIR" --stdio
 gemini mcp add -s user --description "$NAME project context" "$NAME-context" "$PY" "$SERVER" "$DIR" --stdio
 codex mcp add "$NAME-context" -- "$PY" "$SERVER" "$DIR" --stdio
+# Codex: pre-approve the read-only tools (add_decision / log_session still ask first)
+CODEX_CFG="${CODEX_HOME:-$HOME/.codex}/config.toml"
+for t in get_project_brief search read_file fetch list_files get_decisions get_sessions git_log git_diff; do
+  grep -qF "[mcp_servers.$NAME-context.tools.$t]" "$CODEX_CFG" ||
+    printf '\n[mcp_servers.%s.tools.%s]\napproval_mode = "approve"\n' "$NAME-context" "$t" >> "$CODEX_CFG"
+done
 
 echo
 echo "Done. Start a new chat in Claude Code, Codex, or Gemini (from ~/llm-work), and ask: how is $NAME doing?"

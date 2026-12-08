@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="942" height="238" viewBox="0 0 942 238">
+<rect width="942" height="238" rx="10" fill="#1e1f29"/>
+<rect width="942" height="30" rx="10" fill="#2b2d3a"/><rect y="20" width="942" height="10" fill="#2b2d3a"/>
+<circle cx="18" cy="15" r="6" fill="#ff5f57"/><circle cx="38" cy="15" r="6" fill="#febc2e"/><circle cx="58" cy="15" r="6" fill="#28c840"/>
+<text x="471.0" y="20" fill="#9a9cb0" font-family="sans-serif" font-size="13" text-anchor="middle">Codex CLI: same brief, same shared memory</text>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<text x="18" y="53.0"><tspan fill="#50fa7b">$ </tspan><tspan fill="#f8f8f2">cd ~/llm-work</tspan></text>
+<text x="18" y="73.0"><tspan fill="#50fa7b">$ </tspan><tspan fill="#f8f8f2">codex exec --skip-git-repo-check --sandbox read-only &quot;how is stonks doing? answer in 4 short lines&quot;</tspan></text>
+<text x="18" y="93.0" fill="#d6d6e0"></text>
+<text x="18" y="113.0" fill="#d6d6e0">mcp: stonks-context/get_project_brief started</text>
+<text x="18" y="133.0" fill="#d6d6e0">mcp: stonks-context/get_project_brief (completed)</text>
+<text x="18" y="153.0" fill="#d6d6e0">The live system is running on the Oracle VM; latest commits added Telegram paper trade commands and alerts.</text>
+<text x="18" y="173.0" fill="#d6d6e0">The 23-signal scorecard is only an anecdote: model direction matched 23% on the cleaned sample.</text>
+<text x="18" y="193.0" fill="#d6d6e0">UP trades: 1 win in 7, averaging −1.18% after costs.</text>
+<text x="18" y="213.0" fill="#d6d6e0">Promising engineering progress; trading accuracy needs a much larger sample to judge.</text>
+</g></svg>

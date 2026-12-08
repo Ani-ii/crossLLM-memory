@@ -136,7 +136,11 @@ myapp from the last session"*. Codex reads the same `.context/sessions.md`. Comm
   code. For one-shot `gemini -p` runs, pre-approve the read tools, e.g.
   `--allowed-mcp-server-names myapp-context --allowed-tools mcp_myapp-context_get_project_brief,...`;
   otherwise they are hidden in headless mode.
-- **Codex CLI:** `codex mcp list` shows it; ask in a `codex` session as usual.
+- **Codex CLI:** `add-project.sh` pre-approves the read-only tools in `~/.codex/config.toml`
+  (`approval_mode = "approve"` per tool); `add_decision` / `log_session` still ask first. That also
+  makes one-shot `codex exec --sandbox read-only "..."` work.
+
+![Codex answering from the same project brief](docs/img/codex-ask.svg)
 
 ## Free-tier options (as of late 2026, check current terms)
 
