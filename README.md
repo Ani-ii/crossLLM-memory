@@ -17,7 +17,7 @@ This server makes the **project repo itself** the single source of truth:
 
 | What | Where it lives (in your project repo) | Written by |
 |---|---|---|
-| Project rules | `AGENTS.md` (recommended, tool-neutral) or `CLAUDE.md` / `GEMINI.md` / `README.md`: first one found | you |
+| Project rules | `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `README.md` (first one found) | you |
 | Decisions | `DECISIONS.md` (or `decision.md`, `docs/decisions.md`) | you, or any LLM via `add_decision` |
 | Where the last LLM stopped | `.context/sessions.md` | any LLM via `log_session` |
 
@@ -30,11 +30,8 @@ flowchart LR
     C[Claude Code] -->|stdio| S
     G[Gemini CLI] -->|stdio| S
     X[Codex CLI] -->|stdio| S
-    S["project-context-mcp<br/>server.py &lt;project&gt;"]
-    S -->|read| CODE[(Code<br/>read-only)]
-    S -->|read| RULES["Rules<br/>AGENTS.md or CLAUDE.md<br/>written by you"]
-    S <-->|read + append| DEC["Decisions<br/>DECISIONS.md"]
-    S <-->|read + append| SES["Session diary<br/>.context/sessions.md"]
+    S["project-context-mcp<br/>server.py &lt;project&gt;"] -->|read| R[(Project repo<br/>code · CLAUDE.md · DECISIONS.md)]
+    S -->|append only| N[(DECISIONS.md<br/>.context/sessions.md)]
 ```
 
 1. Each CLI starts its own copy of `server.py` over **stdio**. It runs locally, opens no
@@ -44,9 +41,7 @@ flowchart LR
    decisions, the last session summaries, a file tree and recent commits (a few KB instead
    of pasting everything).
 4. The LLM then pulls only what it needs (`search` → `read_file` with line ranges, `git_diff` ...).
-5. Code edits are done by the CLIs themselves (with your approval); the server is the shared
-   memory around them and never changes code.
-6. At the end you say **"save"**, and the LLM calls `log_session`. The next LLM, any brand,
+5. At the end you say **"save"**, and the LLM calls `log_session`. The next LLM, any brand,
    reads that summary in its brief.
 
 You just ask naturally. A plain *"how is myapp doing?"* is enough. The server name
